@@ -20,6 +20,6 @@ The tool remembers your theme and language. Everything else starts fresh on ever
 
 ## Building
 
-Open `DBDDlcExtractor.sln` in Visual Studio with the .NET 10 SDK installed and build it. The look comes from LightWinUI3, kept in the `Libraries` folder.
+Open `DBDDlcExtractor.sln` in Visual Studio with the .NET 10 SDK installed and build it. The look comes from [LightWinUI3](https://github.com/Cranch-fur/LightWinUI3), kept in the `Libraries` folder.
 
 To get the tool as one `DBDDlcExtractor.exe`, use **Publish** instead of Build: right-click the project, choose Publish and pick the `SingleFile` profile. The result lands in `bin\Publish` and needs the .NET 10 Desktop Runtime installed. The `SingleFileStandalone` profile carries .NET inside the exe, so it runs anywhere but is much larger.
