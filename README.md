@@ -4,16 +4,6 @@
 
 DBDDlcExtractor pulls a single DLC out of Dead by Daylight's game files: its killers, survivors, cosmetics and maps, together with everything they need to work. You get the files exactly as the game stores them, in the same folders, ready to look through or to use in your own projects.
 
-It also works with other Unreal Engine games.
-
-## What you get
-
-- **One DLC, not the whole game.** Pick a chapter or a single character, and only the files that belong to it are saved.
-- **Everything it uses, if you want it.** Sounds, icons and other files the DLC relies on can come along too.
-- **Finds the DLCs for you.** Once the game is loaded, the list of DLC codenames fills itself, so you don't need to know folder names.
-- **Old and new versions of the game.** Both the older layout and the newer one, where every character and cosmetic is its own add-on.
-- **A Windows 11 look**, with light, dark and black themes and 18 languages.
-
 ## How to use it
 
 1. Choose the game's **Paks** folder and its **engine version**.
