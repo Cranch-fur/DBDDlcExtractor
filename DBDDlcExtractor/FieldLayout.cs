@@ -70,7 +70,7 @@ namespace DBDDlcExtractor
 
 
 
-    /* Builds the WinUI form pattern: a header above the field, an optional button beside it and an optional hint below. */
+    /* The WinUI form pattern: a header above the field, an optional button beside it and an optional hint below. */
     public static class FieldLayout
     {
         private static int Scale(int value, float scale)
@@ -79,85 +79,46 @@ namespace DBDDlcExtractor
         }
 
 
-        public static TableLayoutPanel CreateGrid(int columns)
+        /*
+            * Sets the gaps of a grid of field blocks for the current scale, the designer holds them at 100%.
+            * 8 pixels between two blocks of one row and 12 under a block, a block without a gap under it, like the action buttons, keeps none.
+        */
+        public static void ApplyMargins(TableLayoutPanel grid, float scale)
         {
-            TableLayoutPanel grid = new TableLayoutPanel();
-            grid.Dock = DockStyle.Top;
-            grid.AutoSize = true;
-            grid.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            grid.BackColor = Color.Transparent;
-            grid.Margin = Padding.Empty;
-            grid.Padding = Padding.Empty;
-            grid.ColumnCount = columns;
+            foreach (Control block in grid.Controls)
+            {
+                int column = grid.GetColumn(block);
+                int columnSpan = grid.GetColumnSpan(block);
 
-            for (int i = 0; i < columns; i++)
-                grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / columns));
+                int left = column > 0 ? Scale(8, scale) : 0;
+                int right = column + columnSpan < grid.ColumnCount ? Scale(8, scale) : 0;
+                int bottom = block.Margin.Bottom > 0 ? Scale(12, scale) : 0;
+                block.Margin = new Padding(left, 0, right, bottom);
 
-            return grid;
+                TableLayoutPanel field = block as TableLayoutPanel;
+                if (field != null)
+                    ApplyFieldMargins(field, scale);
+            }
         }
 
 
-        public static TableLayoutPanel CreateField(LightLabel header, Control field, Control button, HintLabel hint, float scale)
+        /* A field block: the header in the first row, the field and an optional button in the second, an optional hint in the third. */
+        private static void ApplyFieldMargins(TableLayoutPanel block, float scale)
         {
-            TableLayoutPanel block = new TableLayoutPanel();
-            block.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            block.AutoSize = true;
-            block.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            block.BackColor = Color.Transparent;
-            block.Margin = new Padding(0, 0, 0, Scale(12, scale));
-            block.Padding = Padding.Empty;
-            block.ColumnCount = 2;
-            block.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-            block.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-
-
-            header.Margin = new Padding(0, 0, 0, Scale(8, scale));
-            block.Controls.Add(header, 0, 0);
-            block.SetColumnSpan(header, 2);
-
-            field.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            field.Margin = Padding.Empty;
-            block.Controls.Add(field, 0, 1);
-
-            if (button != null)
+            foreach (Control control in block.Controls)
             {
-                button.Anchor = AnchorStyles.Left;
-                button.Margin = new Padding(Scale(8, scale), 0, 0, 0);
-                block.Controls.Add(button, 1, 1);
+                int column = block.GetColumn(control);
+                int row = block.GetRow(control);
+
+                if (row == 0)
+                    control.Margin = new Padding(0, 0, 0, Scale(8, scale));
+                else if (row == 1 && column == 0)
+                    control.Margin = Padding.Empty;
+                else if (row == 1)
+                    control.Margin = new Padding(Scale(8, scale), 0, 0, 0);
+                else
+                    control.Margin = new Padding(0, Scale(4, scale), 0, 0);
             }
-            else
-            {
-                block.SetColumnSpan(field, 2);
-            }
-
-            if (hint != null)
-            {
-                hint.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-                hint.Margin = new Padding(0, Scale(4, scale), 0, 0);
-                block.Controls.Add(hint, 0, 2);
-                block.SetColumnSpan(hint, 2);
-            }
-
-
-            return block;
-        }
-
-
-        public static void AddBlock(TableLayoutPanel grid, Control block, int column, int columnSpan, float scale)
-        {
-            int row = column == 0 ? grid.RowCount++ : grid.RowCount - 1;
-
-            if (row >= grid.RowStyles.Count)
-                grid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-
-            /* The gap between two blocks of one row. */
-            Padding margin = block.Margin;
-            margin.Left = column > 0 ? Scale(8, scale) : 0;
-            margin.Right = column + columnSpan < grid.ColumnCount ? Scale(8, scale) : 0;
-            block.Margin = margin;
-
-            grid.Controls.Add(block, column, row);
-            grid.SetColumnSpan(block, columnSpan);
         }
 
 

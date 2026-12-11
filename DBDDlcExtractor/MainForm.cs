@@ -25,7 +25,7 @@ using static DBDDlcExtractor.Localization;
 
 namespace DBDDlcExtractor
 {
-    public sealed class MainForm : LightForm
+    public sealed partial class MainForm : LightForm
     {
         private DefaultFileProvider provider = null;
         private DlcCollector collector = null;
@@ -34,6 +34,7 @@ namespace DBDDlcExtractor
         private bool isOodleReady = false;
         private bool isUpdatingLayout = false;
         private bool isWorking = false;
+        private bool isBuilt = false;
 
 
 
@@ -43,64 +44,16 @@ namespace DBDDlcExtractor
         private static readonly ThemeMode[] themeModes = new ThemeMode[] { ThemeMode.Light, ThemeMode.Dark, ThemeMode.Black };
 
 
-        private readonly LightLabel themeLabel = new LightLabel();
-        private readonly LightComboBox themeBox = new LightComboBox();
-        private readonly LightLabel languageLabel = new LightLabel();
-        private readonly LightComboBox languageBox = new LightComboBox();
-
-
-        private readonly LightCard gameCard = new LightCard();
-        private readonly TableLayoutPanel gameGrid = FieldLayout.CreateGrid(2);
-        private readonly LightLabel paksLabel = new LightLabel();
-        private readonly LightTextBox paksBox = new LightTextBox();
-        private readonly LightButton paksBrowseButton = new LightButton();
-        private readonly LightLabel engineLabel = new LightLabel();
-        private readonly LightComboBox engineBox = new LightComboBox();
-        private readonly LightLabel aesLabel = new LightLabel();
-        private readonly LightTextBox aesBox = new LightTextBox();
-        private readonly HintLabel aesHint = new HintLabel();
-        private readonly LightLabel mappingsLabel = new LightLabel();
-        private readonly LightTextBox mappingsBox = new LightTextBox();
-        private readonly LightButton mappingsBrowseButton = new LightButton();
-        private readonly HintLabel mappingsHint = new HintLabel();
-        private readonly LightButton loadButton = new LightButton();
-
-
-        private readonly LightCard extractionCard = new LightCard();
-        private readonly TableLayoutPanel extractionGrid = FieldLayout.CreateGrid(2);
-        private readonly LightLabel layoutLabel = new LightLabel();
-        private readonly LightComboBox layoutBox = new LightComboBox();
-        private readonly HintLabel layoutHint = new HintLabel();
-        private readonly LightLabel dlcLabel = new LightLabel();
-        private readonly LightComboBox dlcBox = new LightComboBox();
-        private readonly LightLabel depthLabel = new LightLabel();
-        private readonly LightComboBox depthBox = new LightComboBox();
-        private readonly LightCheckBox includeEngineCheckBox = new LightCheckBox();
-        private readonly LightLabel outputLabel = new LightLabel();
-        private readonly LightTextBox outputBox = new LightTextBox();
-        private readonly LightButton outputBrowseButton = new LightButton();
-        private readonly FlowLayoutPanel actionPanel = new FlowLayoutPanel();
-        private readonly LightButton extractButton = new LightButton();
-        private readonly LightButton cancelButton = new LightButton();
-        private readonly LightButton openOutputButton = new LightButton();
-
-
-        private readonly LightProgressBar progressBar = new LightProgressBar();
-        private readonly LightLabel progressLabel = new LightLabel();
-        private readonly LightInfoBar statusBar = new LightInfoBar();
-        private readonly LightRichTextBox logBox = new LightRichTextBox();
-
-
 
 
 
 
         public MainForm()
         {
-            this.StartPosition = FormStartPosition.CenterScreen;
+            this.InitializeComponent();
+            this.isBuilt = true;
             this.Icon = LoadIcon();
 
-            this.BuildControls();
             this.FillLists();
             this.HookEvents();
             this.ApplyMetrics();
@@ -137,91 +90,20 @@ namespace DBDDlcExtractor
 
 
 
-        private void BuildControls()
-        {
-            float scale = this.ScaleFactor;
-
-
-            this.themeLabel.TextLevel = TextLevel.Secondary;
-            this.languageLabel.TextLevel = TextLevel.Secondary;
-
-
-            this.gameCard.Controls.Add(this.gameGrid);
-            this.gameCard.HeaderStyle = TextStyle.BodyStrong;
-
-            this.engineBox.IsEditable = true;
-            this.aesBox.PlaceholderText = "0x…";
-            this.loadButton.Style = ButtonStyle.Accent;
-
-            FieldLayout.AddBlock(this.gameGrid, FieldLayout.CreateField(this.paksLabel, this.paksBox, this.paksBrowseButton, null, scale), 0, 2, scale);
-            FieldLayout.AddBlock(this.gameGrid, FieldLayout.CreateField(this.engineLabel, this.engineBox, null, null, scale), 0, 1, scale);
-            FieldLayout.AddBlock(this.gameGrid, FieldLayout.CreateField(this.mappingsLabel, this.mappingsBox, this.mappingsBrowseButton, this.mappingsHint, scale), 1, 1, scale);
-            FieldLayout.AddBlock(this.gameGrid, FieldLayout.CreateField(this.aesLabel, this.aesBox, this.loadButton, this.aesHint, scale), 0, 2, scale);
-
-
-            this.extractionCard.Controls.Add(this.extractionGrid);
-            this.extractionCard.HeaderStyle = TextStyle.BodyStrong;
-
-            this.dlcBox.IsEditable = true;
-
-            FieldLayout.AddBlock(this.extractionGrid, FieldLayout.CreateField(this.layoutLabel, this.layoutBox, null, this.layoutHint, scale), 0, 1, scale);
-            FieldLayout.AddBlock(this.extractionGrid, FieldLayout.CreateField(this.dlcLabel, this.dlcBox, null, null, scale), 1, 1, scale);
-            FieldLayout.AddBlock(this.extractionGrid, FieldLayout.CreateField(this.depthLabel, this.depthBox, null, null, scale), 0, 1, scale);
-            FieldLayout.AddBlock(this.extractionGrid, FieldLayout.CreateField(this.outputLabel, this.outputBox, this.outputBrowseButton, null, scale), 1, 1, scale);
-
-            this.includeEngineCheckBox.Anchor = AnchorStyles.Left;
-            this.includeEngineCheckBox.Margin = new Padding(0, 0, 0, this.Dip(12));
-            FieldLayout.AddBlock(this.extractionGrid, this.includeEngineCheckBox, 0, 2, scale);
-
-            this.actionPanel.AutoSize = true;
-            this.actionPanel.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            this.actionPanel.WrapContents = false;
-            this.actionPanel.BackColor = Color.Transparent;
-            this.actionPanel.Anchor = AnchorStyles.Left;
-            this.actionPanel.Margin = Padding.Empty;
-            this.actionPanel.Controls.Add(this.extractButton);
-            this.actionPanel.Controls.Add(this.cancelButton);
-            this.actionPanel.Controls.Add(this.openOutputButton);
-            FieldLayout.AddBlock(this.extractionGrid, this.actionPanel, 0, 2, scale);
-
-            this.extractButton.Style = ButtonStyle.Accent;
-            this.extractButton.Margin = Padding.Empty;
-            this.cancelButton.Margin = new Padding(this.Dip(8), 0, 0, 0);
-            this.openOutputButton.Margin = new Padding(this.Dip(8), 0, 0, 0);
-
-
-            this.progressLabel.TextLevel = TextLevel.Secondary;
-            this.progressLabel.AutoSize = false;
-            this.progressLabel.AutoEllipsis = true;
-            this.progressLabel.TextAlign = ContentAlignment.MiddleLeft;
-
-            this.statusBar.IsClosable = false;
-
-            this.logBox.ReadOnly = true;
-            this.logBox.WordWrap = true;
-            this.logBox.ScrollBars = RichTextBoxScrollBars.Vertical;
-
-
-            this.Controls.Add(this.themeLabel);
-            this.Controls.Add(this.themeBox);
-            this.Controls.Add(this.languageLabel);
-            this.Controls.Add(this.languageBox);
-            this.Controls.Add(this.gameCard);
-            this.Controls.Add(this.extractionCard);
-            this.Controls.Add(this.progressBar);
-            this.Controls.Add(this.progressLabel);
-            this.Controls.Add(this.statusBar);
-            this.Controls.Add(this.logBox);
-        }
-
-
         /* Sizes in pixels for the current DPI, set again when the window moves to a monitor with another scale. */
         private void ApplyMetrics()
         {
+            /*
+                * Modern sizing keeps the combo boxes at 32 pixels for the current DPI by itself.
+                * Text boxes and buttons only start at 32, so they're set again when the scale changes.
+            */
             int fieldHeight = this.Dip(32);
 
             foreach (Control field in new Control[] { this.paksBox, this.aesBox, this.mappingsBox, this.outputBox })
                 field.Height = fieldHeight;
+
+            foreach (Control button in new Control[] { this.paksBrowseButton, this.mappingsBrowseButton, this.outputBrowseButton, this.loadButton, this.extractButton, this.cancelButton, this.openOutputButton })
+                button.Height = fieldHeight;
 
             this.themeBox.Width = this.Dip(140);
             this.languageBox.Width = this.Dip(200);
@@ -230,6 +112,12 @@ namespace DBDDlcExtractor
             this.statusBar.Height = this.Dip(48);
             this.gameCard.Padding = new Padding(this.Dip(20), this.Dip(16), this.Dip(20), this.Dip(8));
             this.extractionCard.Padding = new Padding(this.Dip(20), this.Dip(16), this.Dip(20), this.Dip(20));
+
+            /* The designer holds the gaps at 100%, they're set again for the current scale. */
+            FieldLayout.ApplyMargins(this.gameGrid, this.ScaleFactor);
+            FieldLayout.ApplyMargins(this.extractionGrid, this.ScaleFactor);
+            this.cancelButton.Margin = new Padding(this.Dip(8), 0, 0, 0);
+            this.openOutputButton.Margin = new Padding(this.Dip(8), 0, 0, 0);
 
             this.MinimumSize = new Size(this.Dip(760), this.Dip(860));
             if (this.IsHandleCreated == false)
@@ -240,6 +128,10 @@ namespace DBDDlcExtractor
         protected override void OnDpiChanged(DpiChangedEventArgs e)
         {
             base.OnDpiChanged(e);
+
+            if (this.isBuilt == false)
+                return;
+
             this.ApplyMetrics();
             this.ApplyLanguage();
         }
@@ -249,6 +141,10 @@ namespace DBDDlcExtractor
         protected override void OnLayout(LayoutEventArgs levent)
         {
             base.OnLayout(levent);
+
+            /* LightForm lays the window out before InitializeComponent has created the controls. */
+            if (this.isBuilt == false)
+                return;
 
 
             Rectangle area = this.ClientRectangle;
