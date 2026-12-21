@@ -14,7 +14,7 @@ DBDDlcExtractor pulls a single DLC out of Dead by Daylight's game files: its kil
 6. Choose how far to **follow references**: only the DLC's own files, the files they use directly, or everything they use.
 7. Choose an **output folder** and press **Extract**.
 
-Each DLC is saved in its own folder, with a `manifest.txt` listing what was saved and anything that couldn't be read.
+The extracted `DeadByDaylight` folder and a `manifest.txt` listing what was saved and anything that couldn't be read are saved directly into the chosen output folder.
 
 The tool remembers your theme and language. Everything else starts fresh on every run.
 
@@ -22,4 +22,4 @@ The tool remembers your theme and language. Everything else starts fresh on ever
 
 Open `DBDDlcExtractor.sln` in Visual Studio with the .NET 10 SDK installed and build it. The look comes from [LightWinUI3](https://github.com/Cranch-fur/LightWinUI3), kept in the `Libraries` folder.
 
-To get the tool as one `DBDDlcExtractor.exe`, use **Publish** instead of Build: right-click the project, choose Publish and pick the `SingleFile` profile. The result lands in `bin\Publish` and needs the .NET 10 Desktop Runtime installed. The `SingleFileStandalone` profile carries .NET inside the exe, so it runs anywhere but is much larger.
+To get the tool as one `DBDDlcExtractor.exe`, use **Publish** instead of Build: right-click the project, choose Publish and pick the `SingleFile` profile. The result lands in `bin\Publish` and needs the .NET 10 Desktop Runtime installed. The `SingleFile (Standalone)` profile carries .NET inside the exe, so it runs anywhere but is much larger.

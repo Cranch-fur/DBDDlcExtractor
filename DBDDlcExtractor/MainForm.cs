@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -504,16 +504,16 @@ namespace DBDDlcExtractor
         }
 
 
-        /* "<output>/DBDCharacters_K10" for "DBDCharacters/K10", so every DLC gets one folder. */
-        private string OutputFolderFor(string dlcName)
+        /* The game's DeadByDaylight folder and manifest.txt go straight into the chosen output folder. */
+        private string OutputFolder()
         {
-            return Path.Combine(this.outputBox.Text.Trim(), dlcName.Replace('\\', '/').Trim('/').Replace('/', '_'));
+            return this.outputBox.Text.Trim();
         }
 
 
         private void OpenOutputButton_Click(object sender, EventArgs e)
         {
-            string directory = this.OutputFolderFor(this.dlcBox.Text.Trim());
+            string directory = this.OutputFolder();
 
             if (Directory.Exists(directory) == false)
                 directory = this.outputBox.Text.Trim();
@@ -687,7 +687,7 @@ namespace DBDDlcExtractor
 
             int maxDepth = this.depthBox.SelectedIndex == 0 ? 0 : this.depthBox.SelectedIndex == 2 ? -1 : 1;
             bool includeEngine = this.includeEngineCheckBox.Checked;
-            string outputDirectory = this.OutputFolderFor(dlcName);
+            string outputDirectory = this.OutputFolder();
             DlcCollector activeCollector = this.collector;
 
             this.Log(T("DlcFound", dlcFiles.Count, dlcName));
